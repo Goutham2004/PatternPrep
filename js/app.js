@@ -421,6 +421,7 @@ function renderSubgroupSection(sg, idx, tab) {
           <th class="col-problem">PROBLEM</th>
           <th class="col-diff">DIFFICULTY</th>
           <th class="col-notes">NOTES</th>
+          <th class="col-delete"></th>
         </tr></thead>
         <tbody>
           ${probs.map(p => renderProblemRow(p, sg)).join('')}
@@ -437,6 +438,7 @@ function renderProblemRow(p, sg) {
   const hasNote = !!(u.notes || u.codeNotes);
   const isAlias = p.subgroups.length > 1;
   const otherSgs = isAlias ? p.subgroups.filter(id => id !== sg.id).map(id => getSubgroup(id)?.name).filter(Boolean) : [];
+  const isCustom = !!customData.find(d => d._type === 'problem' && d.id === p.id);
   return `
   <tr class="problem-row" data-problem-id="${p.id}" data-sg-id="${sg.id}">
     <td class="col-status">
@@ -452,6 +454,11 @@ function renderProblemRow(p, sg) {
       <button class="notes-btn ${hasNote ? 'has-note' : ''}" data-problem-id="${p.id}" title="Open notes">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 2h10a1 1 0 011 1v8l-3 3H3a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="currentColor" stroke-width="1.3"/><path d="M11 13v-2.5a.5.5 0 01.5-.5H14" stroke="currentColor" stroke-width="1.3"/><line x1="4" y1="6" x2="9" y2="6" stroke="currentColor" stroke-width="1.3"/><line x1="4" y1="9" x2="8" y2="9" stroke="currentColor" stroke-width="1.3"/></svg>
       </button>
+    </td>
+    <td class="col-delete">
+      ${isCustom ? `<button class="delete-problem-btn" data-problem-id="${p.id}" title="Delete problem">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 3.5h10M5.5 3.5V2.5a.5.5 0 01.5-.5h2a.5.5 0 01.5.5v1M11 3.5l-.7 7.5a1 1 0 01-1 .9H4.7a1 1 0 01-1-.9L3 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </button>` : ''}
     </td>
   </tr>`;
 }
@@ -534,6 +541,10 @@ function bindMainEvents() {
 
   document.querySelectorAll('.notes-btn').forEach(btn => {
     btn.onclick = e => { e.stopPropagation(); openNotesModal(btn.dataset.problemId); };
+  });
+
+  document.querySelectorAll('.delete-problem-btn').forEach(btn => {
+    btn.onclick = e => { e.stopPropagation(); confirmDeleteProblem(btn.dataset.problemId); };
   });
 }
 
@@ -901,6 +912,15 @@ function confirmDeleteGroup(groupId) {
   customData = customData.filter(d => !(d._type === 'group' && d.id === groupId) && !(d._type === 'subgroup' && d.groupId === groupId));
   Storage.deleteCustomItem(groupId);
   if (selectedGroupId === groupId) selectedGroupId = 'arrays-strings';
+  renderApp();
+}
+
+function confirmDeleteProblem(problemId) {
+  const p = getProblem(problemId);
+  if (!confirm(`Delete "${p?.title}"? Your notes and progress for this problem will also be removed.`)) return;
+  customData = customData.filter(d => !(d._type === 'problem' && d.id === problemId));
+  Storage.deleteCustomItem(problemId);
+  if (openProblemId === problemId) closeWorkspace();
   renderApp();
 }
 

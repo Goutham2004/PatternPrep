@@ -334,6 +334,15 @@ html, body {
 .notes-btn:hover { color: var(--text); }
 .notes-btn.has-note { color: var(--orange); }
 
+.col-delete { width: 36px; text-align: center; }
+.delete-problem-btn {
+  background: none; border: none; cursor: pointer; color: transparent; padding: 4px;
+  border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  transition: color .1s;
+}
+.problem-row:hover .delete-problem-btn { color: var(--muted); }
+.delete-problem-btn:hover { color: var(--hard) !important; }
+
 /* ── empty state ── */
 .empty-state {
   text-align: center; color: var(--muted); padding: 60px 20px; font-size: 14px; line-height: 1.8;
