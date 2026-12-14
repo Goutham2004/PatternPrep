@@ -336,12 +336,11 @@ html, body {
 
 .col-delete { width: 36px; text-align: center; }
 .delete-problem-btn {
-  background: none; border: none; cursor: pointer; color: transparent; padding: 4px;
+  background: none; border: none; cursor: pointer; color: var(--muted); padding: 4px;
   border-radius: 4px; display: flex; align-items: center; justify-content: center;
-  transition: color .1s;
+  transition: color .1s, background .1s;
 }
-.problem-row:hover .delete-problem-btn { color: var(--muted); }
-.delete-problem-btn:hover { color: var(--hard) !important; }
+.delete-problem-btn:hover { color: var(--hard); background: rgba(224,92,92,0.1); }
 
 /* ── empty state ── */
 .empty-state {
@@ -506,27 +505,39 @@ html, body {
   .progress-card { flex-direction: column; align-items: flex-start; }
 }
 
-/* ── add problem modal ── */
-.add-problem-overlay {
-  position: fixed; inset: 0; z-index: 500;
-  background: rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center;
-  padding: 20px;
+/* ── add problem drawer ── */
+.content-with-drawer { flex: 1; display: flex; overflow: hidden; min-width: 0; }
+
+.add-problem-drawer {
+  width: 420px; flex-shrink: 0;
+  background: var(--surface); border-left: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden;
+  animation: slideInRight .2s ease;
 }
-.add-problem-modal {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-  width: 640px; max-width: 100%; max-height: 90vh; display: flex; flex-direction: column;
-  box-shadow: var(--shadow);
+.add-problem-drawer.hidden { display: none; }
+
+@keyframes slideInRight {
+  from { transform: translateX(40px); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
 }
-.add-problem-header {
+
+.drawer-inner { display: flex; flex-direction: column; height: 100%; }
+.drawer-header {
   display: flex; align-items: center; justify-content: space-between;
   padding: 16px 20px; border-bottom: 1px solid var(--border); flex-shrink: 0;
 }
+.drawer-title { font-size: 15px; font-weight: 600; }
+.drawer-body { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.drawer-footer {
+  padding: 14px 20px; border-top: 1px solid var(--border); flex-shrink: 0;
+  display: flex; flex-direction: column; gap: 8px;
+}
+
+/* keep old names as aliases for reuse */
+.add-problem-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
 .add-problem-title { font-size: 15px; font-weight: 600; }
 .add-problem-body { padding: 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
-.add-problem-footer {
-  padding: 14px 20px; border-top: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
-}
+.add-problem-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
 
 .ap-row { display: flex; flex-direction: column; gap: 6px; }
 .ap-row-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

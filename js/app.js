@@ -142,9 +142,12 @@ function renderApp() {
     ${renderTopbar()}
     <div class="main-layout ${sidebarCollapsed ? 'sidebar-collapsed' : ''}">
       ${renderSidebar()}
-      <main class="main-content" id="main-content">
-        ${revisionTab ? renderRevisionQueue() : renderMainArea()}
-      </main>
+      <div class="content-with-drawer">
+        <main class="main-content" id="main-content">
+          ${revisionTab ? renderRevisionQueue() : renderMainArea()}
+        </main>
+        <div class="add-problem-drawer hidden" id="add-problem-drawer"></div>
+      </div>
     </div>
     <div id="workspace-overlay" class="workspace-overlay hidden"></div>
     <div id="notes-modal" class="notes-modal hidden"></div>
@@ -928,120 +931,129 @@ function promptAddProblem(prefilledSgId) {
   const sgs = subgroupsForGroup(selectedGroupId);
   if (!sgs.length) { alert('Add a pattern (sub-group) first.'); return; }
 
-  // build modal
-  const overlay = document.createElement('div');
-  overlay.className = 'add-problem-overlay';
-  overlay.innerHTML = `
-  <div class="add-problem-modal">
-    <div class="add-problem-header">
-      <span class="add-problem-title">Add Problem</span>
-      <button class="ws-close-btn" id="ap-close">✕</button>
-    </div>
-    <div class="add-problem-body">
+  const drawer = document.getElementById('add-problem-drawer');
+  if (!drawer) return;
 
-      <!-- ── row 1: title ── -->
-      <div class="ap-row">
-        <label class="ap-label">Problem Title *</label>
-        <input class="ap-input" id="ap-title" placeholder="e.g. Two Sum" autocomplete="off">
+  drawer.innerHTML = `
+    <div class="drawer-inner">
+      <div class="drawer-header">
+        <span class="drawer-title">New Problem</span>
+        <button class="ws-close-btn" id="ap-close">✕</button>
       </div>
+      <div class="drawer-body">
 
-      <!-- ── row 2: difficulty + sub-group ── -->
-      <div class="ap-row ap-row-2col">
-        <div>
-          <label class="ap-label">Difficulty *</label>
-          <select class="ap-select" id="ap-diff">
-            <option value="Easy">Easy</option>
-            <option value="Medium" selected>Medium</option>
-            <option value="Hard">Hard</option>
-          </select>
+        <div class="ap-row">
+          <label class="ap-label">Title *</label>
+          <input class="ap-input" id="ap-title" placeholder="e.g. Two Sum" autocomplete="off">
         </div>
-        <div>
-          <label class="ap-label">Sub-group *</label>
-          <select class="ap-select" id="ap-sg">
-            ${sgs.map(s => `<option value="${esc(s.id)}" ${s.id === prefilledSgId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
-          </select>
+
+        <div class="ap-row ap-row-2col">
+          <div>
+            <label class="ap-label">Difficulty *</label>
+            <select class="ap-select" id="ap-diff">
+              <option value="Easy">Easy</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </div>
+          <div>
+            <label class="ap-label">Sub-group *</label>
+            <select class="ap-select" id="ap-sg">
+              ${sgs.map(s => `<option value="${esc(s.id)}" ${s.id === prefilledSgId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="ap-row">
+          <label class="ap-label">
+            Problem Description *
+            <span class="ap-optional"> — paste from ChatGPT, LeetCode, anywhere</span>
+          </label>
+          <textarea class="ap-textarea ap-desc-big" id="ap-desc"
+            placeholder="Paste the full problem statement here…&#10;&#10;e.g. Given an array of integers nums and an integer target, return indices of the two numbers that add up to target…"></textarea>
+        </div>
+
+        <details class="ap-extras">
+          <summary class="ap-extras-summary">Examples, constraints, hints &amp; links <span class="ap-optional">(optional)</span></summary>
+          <div class="ap-extras-body">
+
+            <div class="ap-row">
+              <label class="ap-label">Example 1 — Input</label>
+              <input class="ap-input" id="ap-ex1-in" placeholder="e.g. nums = [2,7,11,15], target = 9">
+            </div>
+            <div class="ap-row ap-row-2col">
+              <div>
+                <label class="ap-label">Output</label>
+                <input class="ap-input" id="ap-ex1-out" placeholder="[0,1]">
+              </div>
+              <div>
+                <label class="ap-label">Explanation</label>
+                <input class="ap-input" id="ap-ex1-exp" placeholder="nums[0]+nums[1]=9">
+              </div>
+            </div>
+
+            <div class="ap-row" style="margin-top:8px">
+              <label class="ap-label">Example 2 — Input</label>
+              <input class="ap-input" id="ap-ex2-in" placeholder="e.g. nums = [3,2,4], target = 6">
+            </div>
+            <div class="ap-row ap-row-2col">
+              <div>
+                <label class="ap-label">Output</label>
+                <input class="ap-input" id="ap-ex2-out" placeholder="[1,2]">
+              </div>
+              <div>
+                <label class="ap-label">Explanation</label>
+                <input class="ap-input" id="ap-ex2-exp" placeholder="optional">
+              </div>
+            </div>
+
+            <div class="ap-row" style="margin-top:8px">
+              <label class="ap-label">Constraints <span class="ap-optional">(one per line)</span></label>
+              <textarea class="ap-textarea" id="ap-constraints" rows="3"
+                placeholder="2 <= nums.length <= 10^4&#10;-10^9 <= nums[i] <= 10^9"></textarea>
+            </div>
+
+            <div class="ap-row">
+              <label class="ap-label">Hints <span class="ap-optional">(one per line)</span></label>
+              <textarea class="ap-textarea" id="ap-hints" rows="3"
+                placeholder="Try using a hash map.&#10;Think about what to look up for each element."></textarea>
+            </div>
+
+            <div class="ap-row">
+              <label class="ap-label">LeetCode URL</label>
+              <input class="ap-input" id="ap-lc" placeholder="https://leetcode.com/problems/two-sum/">
+            </div>
+            <div class="ap-row">
+              <label class="ap-label">GeeksforGeeks URL</label>
+              <input class="ap-input" id="ap-gfg" placeholder="https://www.geeksforgeeks.org/...">
+            </div>
+
+          </div>
+        </details>
+
+      </div>
+      <div class="drawer-footer">
+        <span class="ap-error hidden" id="ap-error"></span>
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+          <button class="btn-secondary" id="ap-cancel">Cancel</button>
+          <button class="btn-primary" id="ap-save">Add Problem</button>
         </div>
       </div>
-
-      <!-- ── row 3: description (most important — right at the top) ── -->
-      <div class="ap-row">
-        <label class="ap-label">Problem Description * <span class="ap-optional">— paste from ChatGPT, LeetCode, anywhere</span></label>
-        <textarea class="ap-textarea ap-desc-big" id="ap-desc" rows="7" placeholder="Paste the full problem statement here…&#10;&#10;e.g. Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target…"></textarea>
-      </div>
-
-      <!-- ── optional extras (collapsible) ── -->
-      <details class="ap-extras">
-        <summary class="ap-extras-summary">Add examples, constraints, hints &amp; links <span class="ap-optional">(optional)</span></summary>
-        <div class="ap-extras-body">
-
-          <div class="ap-row">
-            <label class="ap-label">Example 1 — Input</label>
-            <input class="ap-input" id="ap-ex1-in" placeholder='e.g. nums = [2,7,11,15], target = 9'>
-          </div>
-          <div class="ap-row ap-row-2col">
-            <div>
-              <label class="ap-label">Output</label>
-              <input class="ap-input" id="ap-ex1-out" placeholder="e.g. [0,1]">
-            </div>
-            <div>
-              <label class="ap-label">Explanation</label>
-              <input class="ap-input" id="ap-ex1-exp" placeholder="Because nums[0]+nums[1]=9">
-            </div>
-          </div>
-
-          <div class="ap-row" style="margin-top:10px">
-            <label class="ap-label">Example 2 — Input</label>
-            <input class="ap-input" id="ap-ex2-in" placeholder="e.g. nums = [3,2,4], target = 6">
-          </div>
-          <div class="ap-row ap-row-2col">
-            <div>
-              <label class="ap-label">Output</label>
-              <input class="ap-input" id="ap-ex2-out" placeholder="e.g. [1,2]">
-            </div>
-            <div>
-              <label class="ap-label">Explanation</label>
-              <input class="ap-input" id="ap-ex2-exp" placeholder="optional">
-            </div>
-          </div>
-
-          <div class="ap-row" style="margin-top:10px">
-            <label class="ap-label">Constraints <span class="ap-optional">(one per line)</span></label>
-            <textarea class="ap-textarea" id="ap-constraints" rows="3" placeholder="2 <= nums.length <= 10^4&#10;-10^9 <= nums[i] <= 10^9"></textarea>
-          </div>
-
-          <div class="ap-row">
-            <label class="ap-label">Hints <span class="ap-optional">(one per line)</span></label>
-            <textarea class="ap-textarea" id="ap-hints" rows="3" placeholder="Try using a hash map to store complements.&#10;Think about what you need to look up for each element."></textarea>
-          </div>
-
-          <div class="ap-row">
-            <label class="ap-label">LeetCode URL</label>
-            <input class="ap-input" id="ap-lc" placeholder="https://leetcode.com/problems/two-sum/" autocomplete="off">
-          </div>
-          <div class="ap-row">
-            <label class="ap-label">GeeksforGeeks URL</label>
-            <input class="ap-input" id="ap-gfg" placeholder="https://www.geeksforgeeks.org/..." autocomplete="off">
-          </div>
-
-        </div>
-      </details>
-
     </div>
-    <div class="add-problem-footer">
-      <span class="ap-error hidden" id="ap-error">Please fill in the required fields.</span>
-      <div style="display:flex;gap:10px">
-        <button class="btn-secondary" id="ap-cancel">Cancel</button>
-        <button class="btn-primary" id="ap-save">Add Problem</button>
-      </div>
-    </div>
-  </div>`;
+  `;
 
-  document.body.appendChild(overlay);
+  drawer.classList.remove('hidden');
+  // push main content to make room
+  document.getElementById('main-content')?.classList.add('drawer-open');
 
-  const close = () => document.body.removeChild(overlay);
+  const close = () => {
+    drawer.classList.add('hidden');
+    drawer.innerHTML = '';
+    document.getElementById('main-content')?.classList.remove('drawer-open');
+  };
+
   document.getElementById('ap-close').onclick = close;
   document.getElementById('ap-cancel').onclick = close;
-  overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
 
   document.getElementById('ap-save').onclick = () => {
     const title = document.getElementById('ap-title').value.trim();
@@ -1059,33 +1071,22 @@ function promptAddProblem(prefilledSgId) {
     const lcUrl = document.getElementById('ap-lc').value.trim();
     const gfgUrl = document.getElementById('ap-gfg').value.trim();
 
-    // extract slugs from URLs
     const lcSlug = lcUrl ? (lcUrl.replace(/\/$/, '').split('/problems/')[1] || lcUrl) : title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const gfgSlug = gfgUrl ? (gfgUrl.replace(/\/$/, '').split('/').pop() || gfgUrl) : title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
     const examples = [];
     const ex1in = document.getElementById('ap-ex1-in').value.trim();
     const ex1out = document.getElementById('ap-ex1-out').value.trim();
-    if (ex1in || ex1out) {
-      examples.push({ input: ex1in, output: ex1out, explanation: document.getElementById('ap-ex1-exp').value.trim() });
-    }
+    if (ex1in || ex1out) examples.push({ input: ex1in, output: ex1out, explanation: document.getElementById('ap-ex1-exp').value.trim() });
     const ex2in = document.getElementById('ap-ex2-in').value.trim();
     const ex2out = document.getElementById('ap-ex2-out').value.trim();
-    if (ex2in || ex2out) {
-      examples.push({ input: ex2in, output: ex2out, explanation: document.getElementById('ap-ex2-exp').value.trim() });
-    }
+    if (ex2in || ex2out) examples.push({ input: ex2in, output: ex2out, explanation: document.getElementById('ap-ex2-exp').value.trim() });
 
     const constraints = document.getElementById('ap-constraints').value.split('\n').map(s => s.trim()).filter(Boolean);
     const hints = document.getElementById('ap-hints').value.split('\n').map(s => s.trim()).filter(Boolean);
 
     const id = 'custom-prob-' + Date.now();
-    const item = {
-      _type: 'problem', id,
-      title,
-      difficulty: diff,
-      subgroups: [sgId],
-      content: { description: desc, examples, constraints, hints, leetcodeSlug: lcSlug, gfgSlug }
-    };
+    const item = { _type: 'problem', id, title, difficulty: diff, subgroups: [sgId], content: { description: desc, examples, constraints, hints, leetcodeSlug: lcSlug, gfgSlug } };
     customData.push(item);
     Storage.putCustomItem(item);
     expandedSubgroups.add(sgId);
@@ -1093,7 +1094,6 @@ function promptAddProblem(prefilledSgId) {
     renderApp();
   };
 
-  // focus title
   setTimeout(() => document.getElementById('ap-title')?.focus(), 50);
 }
 
