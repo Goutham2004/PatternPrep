@@ -938,10 +938,14 @@ function promptAddProblem(prefilledSgId) {
       <button class="ws-close-btn" id="ap-close">✕</button>
     </div>
     <div class="add-problem-body">
+
+      <!-- ── row 1: title ── -->
       <div class="ap-row">
         <label class="ap-label">Problem Title *</label>
         <input class="ap-input" id="ap-title" placeholder="e.g. Two Sum" autocomplete="off">
       </div>
+
+      <!-- ── row 2: difficulty + sub-group ── -->
       <div class="ap-row ap-row-2col">
         <div>
           <label class="ap-label">Difficulty *</label>
@@ -958,54 +962,70 @@ function promptAddProblem(prefilledSgId) {
           </select>
         </div>
       </div>
+
+      <!-- ── row 3: description (most important — right at the top) ── -->
       <div class="ap-row">
-        <label class="ap-label">LeetCode URL <span class="ap-optional">(optional)</span></label>
-        <input class="ap-input" id="ap-lc" placeholder="https://leetcode.com/problems/two-sum/" autocomplete="off">
+        <label class="ap-label">Problem Description * <span class="ap-optional">— paste from ChatGPT, LeetCode, anywhere</span></label>
+        <textarea class="ap-textarea ap-desc-big" id="ap-desc" rows="7" placeholder="Paste the full problem statement here…&#10;&#10;e.g. Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target…"></textarea>
       </div>
-      <div class="ap-row">
-        <label class="ap-label">GeeksforGeeks URL <span class="ap-optional">(optional)</span></label>
-        <input class="ap-input" id="ap-gfg" placeholder="https://www.geeksforgeeks.org/..." autocomplete="off">
-      </div>
-      <div class="ap-row">
-        <label class="ap-label">Problem Description *</label>
-        <textarea class="ap-textarea" id="ap-desc" rows="5" placeholder="Paste or write the problem statement here…"></textarea>
-      </div>
-      <div class="ap-row">
-        <label class="ap-label">Example 1 — Input</label>
-        <input class="ap-input" id="ap-ex1-in" placeholder='e.g. nums = [2,7,11,15], target = 9'>
-      </div>
-      <div class="ap-row ap-row-2col">
-        <div>
-          <label class="ap-label">Example 1 — Output</label>
-          <input class="ap-input" id="ap-ex1-out" placeholder="e.g. [0,1]">
+
+      <!-- ── optional extras (collapsible) ── -->
+      <details class="ap-extras">
+        <summary class="ap-extras-summary">Add examples, constraints, hints &amp; links <span class="ap-optional">(optional)</span></summary>
+        <div class="ap-extras-body">
+
+          <div class="ap-row">
+            <label class="ap-label">Example 1 — Input</label>
+            <input class="ap-input" id="ap-ex1-in" placeholder='e.g. nums = [2,7,11,15], target = 9'>
+          </div>
+          <div class="ap-row ap-row-2col">
+            <div>
+              <label class="ap-label">Output</label>
+              <input class="ap-input" id="ap-ex1-out" placeholder="e.g. [0,1]">
+            </div>
+            <div>
+              <label class="ap-label">Explanation</label>
+              <input class="ap-input" id="ap-ex1-exp" placeholder="Because nums[0]+nums[1]=9">
+            </div>
+          </div>
+
+          <div class="ap-row" style="margin-top:10px">
+            <label class="ap-label">Example 2 — Input</label>
+            <input class="ap-input" id="ap-ex2-in" placeholder="e.g. nums = [3,2,4], target = 6">
+          </div>
+          <div class="ap-row ap-row-2col">
+            <div>
+              <label class="ap-label">Output</label>
+              <input class="ap-input" id="ap-ex2-out" placeholder="e.g. [1,2]">
+            </div>
+            <div>
+              <label class="ap-label">Explanation</label>
+              <input class="ap-input" id="ap-ex2-exp" placeholder="optional">
+            </div>
+          </div>
+
+          <div class="ap-row" style="margin-top:10px">
+            <label class="ap-label">Constraints <span class="ap-optional">(one per line)</span></label>
+            <textarea class="ap-textarea" id="ap-constraints" rows="3" placeholder="2 <= nums.length <= 10^4&#10;-10^9 <= nums[i] <= 10^9"></textarea>
+          </div>
+
+          <div class="ap-row">
+            <label class="ap-label">Hints <span class="ap-optional">(one per line)</span></label>
+            <textarea class="ap-textarea" id="ap-hints" rows="3" placeholder="Try using a hash map to store complements.&#10;Think about what you need to look up for each element."></textarea>
+          </div>
+
+          <div class="ap-row">
+            <label class="ap-label">LeetCode URL</label>
+            <input class="ap-input" id="ap-lc" placeholder="https://leetcode.com/problems/two-sum/" autocomplete="off">
+          </div>
+          <div class="ap-row">
+            <label class="ap-label">GeeksforGeeks URL</label>
+            <input class="ap-input" id="ap-gfg" placeholder="https://www.geeksforgeeks.org/..." autocomplete="off">
+          </div>
+
         </div>
-        <div>
-          <label class="ap-label">Example 1 — Explanation</label>
-          <input class="ap-input" id="ap-ex1-exp" placeholder="Because nums[0]+nums[1]=9">
-        </div>
-      </div>
-      <div class="ap-row">
-        <label class="ap-label">Example 2 — Input <span class="ap-optional">(optional)</span></label>
-        <input class="ap-input" id="ap-ex2-in" placeholder="e.g. nums = [3,2,4], target = 6">
-      </div>
-      <div class="ap-row ap-row-2col">
-        <div>
-          <label class="ap-label">Example 2 — Output</label>
-          <input class="ap-input" id="ap-ex2-out" placeholder="e.g. [1,2]">
-        </div>
-        <div>
-          <label class="ap-label">Example 2 — Explanation</label>
-          <input class="ap-input" id="ap-ex2-exp" placeholder="optional">
-        </div>
-      </div>
-      <div class="ap-row">
-        <label class="ap-label">Constraints <span class="ap-optional">(one per line, optional)</span></label>
-        <textarea class="ap-textarea" id="ap-constraints" rows="3" placeholder="2 <= nums.length <= 10^4&#10;-10^9 <= nums[i] <= 10^9"></textarea>
-      </div>
-      <div class="ap-row">
-        <label class="ap-label">Hints <span class="ap-optional">(one per line, optional)</span></label>
-        <textarea class="ap-textarea" id="ap-hints" rows="3" placeholder="Try using a hash map to store complements.&#10;Think about what you need to look up for each element."></textarea>
-      </div>
+      </details>
+
     </div>
     <div class="add-problem-footer">
       <span class="ap-error hidden" id="ap-error">Please fill in the required fields.</span>

@@ -554,5 +554,19 @@ html, body {
 .ap-textarea::placeholder { color: var(--muted); }
 .ap-error { font-size: 12px; color: var(--hard); }
 
+.ap-desc-big { resize: vertical; min-height: 140px; }
+
+.ap-extras { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.ap-extras-summary {
+  padding: 10px 14px; cursor: pointer; font-size: 12px; font-weight: 600;
+  color: var(--muted); list-style: none; display: flex; align-items: center; gap: 6px;
+  user-select: none; transition: background .1s;
+}
+.ap-extras-summary::-webkit-details-marker { display: none; }
+.ap-extras-summary::before { content: '▶'; font-size: 9px; transition: transform .2s; }
+.ap-extras[open] .ap-extras-summary::before { transform: rotate(90deg); }
+.ap-extras[open] .ap-extras-summary { color: var(--orange); background: var(--orange-dim); }
+.ap-extras-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--border); }
+
 /* ── hidden utility ── */
 .hidden { display: none !important; }
