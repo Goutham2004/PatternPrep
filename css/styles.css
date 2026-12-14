@@ -497,5 +497,53 @@ html, body {
   .progress-card { flex-direction: column; align-items: flex-start; }
 }
 
+/* ── add problem modal ── */
+.add-problem-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.add-problem-modal {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  width: 640px; max-width: 100%; max-height: 90vh; display: flex; flex-direction: column;
+  box-shadow: var(--shadow);
+}
+.add-problem-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.add-problem-title { font-size: 15px; font-weight: 600; }
+.add-problem-body { padding: 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.add-problem-footer {
+  padding: 14px 20px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+}
+
+.ap-row { display: flex; flex-direction: column; gap: 6px; }
+.ap-row-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ap-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+.ap-optional { font-weight: 400; text-transform: none; letter-spacing: 0; color: #55596F; }
+.ap-input {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 6px;
+  color: var(--text); padding: 8px 12px; font-size: 13px; outline: none;
+  font-family: inherit; transition: border-color .15s;
+}
+.ap-input:focus { border-color: var(--orange); }
+.ap-input::placeholder { color: var(--muted); }
+.ap-select {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 6px;
+  color: var(--text); padding: 8px 10px; font-size: 13px; outline: none; cursor: pointer;
+  font-family: inherit; transition: border-color .15s; width: 100%;
+}
+.ap-select:focus { border-color: var(--orange); }
+.ap-textarea {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 6px;
+  color: var(--text); padding: 10px 12px; font-size: 13px; line-height: 1.6;
+  outline: none; resize: vertical; font-family: inherit; transition: border-color .15s;
+}
+.ap-textarea:focus { border-color: var(--orange); }
+.ap-textarea::placeholder { color: var(--muted); }
+.ap-error { font-size: 12px; color: var(--hard); }
+
 /* ── hidden utility ── */
 .hidden { display: none !important; }

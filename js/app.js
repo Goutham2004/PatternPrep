@@ -904,19 +904,157 @@ function confirmDeleteGroup(groupId) {
   renderApp();
 }
 
-function promptAddProblem() {
+function promptAddProblem(prefilledSgId) {
   const sgs = subgroupsForGroup(selectedGroupId);
   if (!sgs.length) { alert('Add a pattern (sub-group) first.'); return; }
-  const title = prompt('Problem title:');
-  if (!title || !title.trim()) return;
-  const diff = prompt('Difficulty (Easy / Medium / Hard):', 'Medium') || 'Medium';
-  const sgName = prompt('Sub-group name (or leave blank for first):', sgs[0].name) || sgs[0].name;
-  const sg = sgs.find(s => s.name.toLowerCase() === sgName.toLowerCase()) || sgs[0];
-  const id = 'custom-prob-' + Date.now();
-  const item = { _type: 'problem', id, title: title.trim(), difficulty: diff, subgroups: [sg.id], content: { description: 'Custom problem.', examples: [], constraints: [], hints: [], leetcodeSlug: '', gfgSlug: '' } };
-  customData.push(item);
-  Storage.putCustomItem(item);
-  renderApp();
+
+  // build modal
+  const overlay = document.createElement('div');
+  overlay.className = 'add-problem-overlay';
+  overlay.innerHTML = `
+  <div class="add-problem-modal">
+    <div class="add-problem-header">
+      <span class="add-problem-title">Add Problem</span>
+      <button class="ws-close-btn" id="ap-close">✕</button>
+    </div>
+    <div class="add-problem-body">
+      <div class="ap-row">
+        <label class="ap-label">Problem Title *</label>
+        <input class="ap-input" id="ap-title" placeholder="e.g. Two Sum" autocomplete="off">
+      </div>
+      <div class="ap-row ap-row-2col">
+        <div>
+          <label class="ap-label">Difficulty *</label>
+          <select class="ap-select" id="ap-diff">
+            <option value="Easy">Easy</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
+        </div>
+        <div>
+          <label class="ap-label">Sub-group *</label>
+          <select class="ap-select" id="ap-sg">
+            ${sgs.map(s => `<option value="${esc(s.id)}" ${s.id === prefilledSgId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="ap-row">
+        <label class="ap-label">LeetCode URL <span class="ap-optional">(optional)</span></label>
+        <input class="ap-input" id="ap-lc" placeholder="https://leetcode.com/problems/two-sum/" autocomplete="off">
+      </div>
+      <div class="ap-row">
+        <label class="ap-label">GeeksforGeeks URL <span class="ap-optional">(optional)</span></label>
+        <input class="ap-input" id="ap-gfg" placeholder="https://www.geeksforgeeks.org/..." autocomplete="off">
+      </div>
+      <div class="ap-row">
+        <label class="ap-label">Problem Description *</label>
+        <textarea class="ap-textarea" id="ap-desc" rows="5" placeholder="Paste or write the problem statement here…"></textarea>
+      </div>
+      <div class="ap-row">
+        <label class="ap-label">Example 1 — Input</label>
+        <input class="ap-input" id="ap-ex1-in" placeholder='e.g. nums = [2,7,11,15], target = 9'>
+      </div>
+      <div class="ap-row ap-row-2col">
+        <div>
+          <label class="ap-label">Example 1 — Output</label>
+          <input class="ap-input" id="ap-ex1-out" placeholder="e.g. [0,1]">
+        </div>
+        <div>
+          <label class="ap-label">Example 1 — Explanation</label>
+          <input class="ap-input" id="ap-ex1-exp" placeholder="Because nums[0]+nums[1]=9">
+        </div>
+      </div>
+      <div class="ap-row">
+        <label class="ap-label">Example 2 — Input <span class="ap-optional">(optional)</span></label>
+        <input class="ap-input" id="ap-ex2-in" placeholder="e.g. nums = [3,2,4], target = 6">
+      </div>
+      <div class="ap-row ap-row-2col">
+        <div>
+          <label class="ap-label">Example 2 — Output</label>
+          <input class="ap-input" id="ap-ex2-out" placeholder="e.g. [1,2]">
+        </div>
+        <div>
+          <label class="ap-label">Example 2 — Explanation</label>
+          <input class="ap-input" id="ap-ex2-exp" placeholder="optional">
+        </div>
+      </div>
+      <div class="ap-row">
+        <label class="ap-label">Constraints <span class="ap-optional">(one per line, optional)</span></label>
+        <textarea class="ap-textarea" id="ap-constraints" rows="3" placeholder="2 <= nums.length <= 10^4&#10;-10^9 <= nums[i] <= 10^9"></textarea>
+      </div>
+      <div class="ap-row">
+        <label class="ap-label">Hints <span class="ap-optional">(one per line, optional)</span></label>
+        <textarea class="ap-textarea" id="ap-hints" rows="3" placeholder="Try using a hash map to store complements.&#10;Think about what you need to look up for each element."></textarea>
+      </div>
+    </div>
+    <div class="add-problem-footer">
+      <span class="ap-error hidden" id="ap-error">Please fill in the required fields.</span>
+      <div style="display:flex;gap:10px">
+        <button class="btn-secondary" id="ap-cancel">Cancel</button>
+        <button class="btn-primary" id="ap-save">Add Problem</button>
+      </div>
+    </div>
+  </div>`;
+
+  document.body.appendChild(overlay);
+
+  const close = () => document.body.removeChild(overlay);
+  document.getElementById('ap-close').onclick = close;
+  document.getElementById('ap-cancel').onclick = close;
+  overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+
+  document.getElementById('ap-save').onclick = () => {
+    const title = document.getElementById('ap-title').value.trim();
+    const desc = document.getElementById('ap-desc').value.trim();
+    const errEl = document.getElementById('ap-error');
+
+    if (!title || !desc) {
+      errEl.textContent = 'Title and description are required.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    const diff = document.getElementById('ap-diff').value;
+    const sgId = document.getElementById('ap-sg').value;
+    const lcUrl = document.getElementById('ap-lc').value.trim();
+    const gfgUrl = document.getElementById('ap-gfg').value.trim();
+
+    // extract slugs from URLs
+    const lcSlug = lcUrl ? (lcUrl.replace(/\/$/, '').split('/problems/')[1] || lcUrl) : title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const gfgSlug = gfgUrl ? (gfgUrl.replace(/\/$/, '').split('/').pop() || gfgUrl) : title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+    const examples = [];
+    const ex1in = document.getElementById('ap-ex1-in').value.trim();
+    const ex1out = document.getElementById('ap-ex1-out').value.trim();
+    if (ex1in || ex1out) {
+      examples.push({ input: ex1in, output: ex1out, explanation: document.getElementById('ap-ex1-exp').value.trim() });
+    }
+    const ex2in = document.getElementById('ap-ex2-in').value.trim();
+    const ex2out = document.getElementById('ap-ex2-out').value.trim();
+    if (ex2in || ex2out) {
+      examples.push({ input: ex2in, output: ex2out, explanation: document.getElementById('ap-ex2-exp').value.trim() });
+    }
+
+    const constraints = document.getElementById('ap-constraints').value.split('\n').map(s => s.trim()).filter(Boolean);
+    const hints = document.getElementById('ap-hints').value.split('\n').map(s => s.trim()).filter(Boolean);
+
+    const id = 'custom-prob-' + Date.now();
+    const item = {
+      _type: 'problem', id,
+      title,
+      difficulty: diff,
+      subgroups: [sgId],
+      content: { description: desc, examples, constraints, hints, leetcodeSlug: lcSlug, gfgSlug }
+    };
+    customData.push(item);
+    Storage.putCustomItem(item);
+    expandedSubgroups.add(sgId);
+    close();
+    renderApp();
+  };
+
+  // focus title
+  setTimeout(() => document.getElementById('ap-title')?.focus(), 50);
 }
 
 // ── backup ─────────────────────────────────────────────────────────────────────
