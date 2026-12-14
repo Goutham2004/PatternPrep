@@ -460,8 +460,9 @@ function renderProblemRow(p, sg) {
       </button>
     </td>
     <td class="col-delete">
-      <button class="delete-problem-btn" data-problem-id="${p.id}" title="Delete problem">
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 3.5h10M5.5 3.5V2.5a.5.5 0 01.5-.5h2a.5.5 0 01.5.5v1M11 3.5l-.7 7.5a1 1 0 01-1 .9H4.7a1 1 0 01-1-.9L3 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <button class="delete-problem-btn" data-problem-id="${p.id}" title="Remove problem">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2 3.5h10M5.5 3.5V2.5a.5.5 0 01.5-.5h2a.5.5 0 01.5.5v1M11 3.5l-.7 7.5a1 1 0 01-1 .9H4.7a1 1 0 01-1-.9L3 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Delete
       </button>
     </td>
   </tr>`;

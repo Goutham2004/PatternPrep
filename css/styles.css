@@ -334,13 +334,15 @@ html, body {
 .notes-btn:hover { color: var(--text); }
 .notes-btn.has-note { color: var(--orange); }
 
-.col-delete { width: 36px; text-align: center; }
+.col-delete { width: 48px; text-align: center; }
 .delete-problem-btn {
-  background: none; border: none; cursor: pointer; color: var(--muted); padding: 4px;
-  border-radius: 4px; display: flex; align-items: center; justify-content: center;
-  transition: color .1s, background .1s;
+  background: rgba(224,92,92,0.12); border: 1px solid rgba(224,92,92,0.3);
+  cursor: pointer; color: var(--hard); padding: 5px 7px;
+  border-radius: 5px; display: inline-flex; align-items: center; justify-content: center;
+  transition: background .15s, border-color .15s;
+  font-size: 11px; gap: 4px;
 }
-.delete-problem-btn:hover { color: var(--hard); background: rgba(224,92,92,0.1); }
+.delete-problem-btn:hover { background: rgba(224,92,92,0.25); border-color: var(--hard); }
 
 /* ── empty state ── */
 .empty-state {
